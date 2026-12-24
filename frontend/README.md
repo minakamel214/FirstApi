@@ -83,15 +83,38 @@ npm run preview
 > توجيه المسارات في الاستضافة: لأن التطبيق يستخدم `BrowserRouter`، ملف `public/.htaccess` يُنسخ تلقائيًا إلى `dist/` ويعمل على استضافة Apache (مثل Hostinger) لإرجاع `index.html` عند فتح أي مسار مباشرة.
 
 ## النشر على Hostinger (استضافة ثابتة)
-1. من مجلد `frontend` شغّل `npm run build` (أو استخدم `dist/` المرفوعة مع المشروع).
-2. افتح **hPanel → Websites → File Manager** (أو استخدم FTP) واذهب إلى `public_html/`.
-3. ارفع **محتويات** مجلد `dist/` (وليس المجلد نفسه) إلى `public_html/`: ملف `index.html`، مجلد `assets/`، وملف `.htaccess` (فعّل «Show hidden files» لو مخفي).
-4. **مهم جدًا للربط بالباك-إند:** الواجهة على Hostinger لا تستطيع طلب `localhost`؛ يحتاج الباك-إند أن يكون منشورًا على رابط عام (Hostinger VPS / استضافة تدعم ASP.NET Core، أو أي سيرفر آخر). بعدها:
-   - اضبط `VITE_API_BASE_URL` على رابط الـ API العام في `frontend/.env`،
-   - اضبط `VITE_USE_PROXY=false`،
-   - فعّل CORS في الباك-إند للسماح لنطاق Hostinger،
-   - أعد `npm run build` وارفع `dist/` مرة أخرى.
-5. لو استضفت الـ API والواجهة على نفس النطاق خلف `/api`، يكفي `VITE_USE_PROXY=true` ولا تحتاج CORS.
+
+### الطريقة الأولى: نشر تلقائي من GitHub Actions (موصى بها)
+الملف `.github/workflows/deploy-hostinger.yml` جاهز في جذر الريبو. من GitHub افتح **Settings → Secrets and variables → Actions**:
+
+**Secrets** (بيانات FTP من hPanel → Websites → FTP Accounts / Access):
+
+| الاسم | القيمة |
+|---|---|
+| `HOSTINGER_FTP_SERVER` | مضيف FTP، مثل `ftp.yourdomain.com` |
+| `HOSTINGER_FTP_USERNAME` | اسم مستخدم FTP |
+| `HOSTINGER_FTP_PASSWORD` | كلمة مرور FTP |
+
+**Variables** (قيم عامة):
+
+| الاسم | القيمة |
+|---|---|
+| `VITE_API_BASE_URL` | رابط الـ API العام، مثل `https://api.yourdomain.com` |
+| `VITE_USE_PROXY` | `false` عند طلب الـ API مباشرة، أو `true` لو الـ API خلف `/api` على نفس النطاق |
+| `HOSTINGER_DEPLOY_ON_PUSH` | `true` لو عايز النشر يشتغل تلقائيًا مع كل push (اختياري) |
+| `HOSTINGER_FTP_PROTOCOL` | `ftps` أو `ftp` (الافتراضي `ftp`) |
+| `HOSTINGER_FTP_PORT` | `21` أو `990` لـ FTPS (الافتراضي `21`) |
+| `HOSTINGER_SERVER_DIR` | `./public_html/` افتراضيًا، أو مجلد الدومين مثل `./domains/example.com/public_html/` |
+
+بعدها افتح **Actions → Deploy frontend to Hostinger → Run workflow**.
+
+### الطريقة الثانية: رفع يدوي
+1. من مجلد `frontend` شغّل `npm run build` بعد ضبط `.env` لرابط الـ API العام و`VITE_USE_PROXY=false`.
+2. افتح **hPanel → Websites → File Manager** (أو FTP) واذهب إلى `public_html/`.
+3. ارفع **محتويات** مجلد `dist/` (وليس المجلد نفسه): `index.html`، `assets/`، `.htaccess`، `robots.txt` (فعّل «Show hidden files» لو مخفي).
+
+### ربط الـ API المنشور
+الواجهة على Hostinger لا تستطيع طلب `localhost`؛ يحتاج الباك-إند أن يكون منشورًا على رابط عام (Hostinger VPS / استضافة تدعم ASP.NET Core، أو أي سيرفر آخر) مع تفعيل CORS للسماح لنطاق Hostinger. لو استضفت الـ API والواجهة على نفس النطاق خلف `/api`، استخدم `VITE_USE_PROXY=true` ولا تحتاج CORS (بشرط تفعيل `mod_proxy` على Apache).
 
 ## هيكل الكود
 
