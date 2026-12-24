@@ -1,0 +1,63 @@
+:root {
+  /* خطوط: عناوين أدبية + واجهة واضحة + أرقام وتواريخ تقنية */
+  --font-display: 'Amiri', Georgia, serif;
+  --font-ui: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* لوحة من ٤ ألوان أساسية: ورق معدني، حبر صنوبر، سرو، حبر ثانوي */
+  --bg: #f0f2f0;
+  --surface: #fafbfa;
+  --surface-strong: #ffffff;
+  --hover: #e5ebe8;
+  --ink: #121e1c;
+  --muted: #52615d;
+  --faint: #76847f;
+  --line: #cbd5d0;
+  --line-strong: #9db0a8;
+  --accent: #17594a;
+  --accent-hover: #104538;
+  --on-accent: #ffffff;
+
+  /* ألوان دلالية وظيفية فقط (وليست ديكور) */
+  --high: #a63d2f;
+  --medium: #8a6212;
+  --low: #17594a;
+  --danger: #a63d2f;
+  --focus: #17594a;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+
+  --radius: 2px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --fast: 160ms;
+  --slow: 240ms;
+  --content-width: 1180px;
+}
+
+[data-theme='dark'] {
+  --bg: #0b1211;
+  --surface: #121b19;
+  --surface-strong: #17221f;
+  --hover: #1b2824;
+  --ink: #e6edea;
+  --muted: #98a8a2;
+  --faint: #73857e;
+  --line: #25342f;
+  --line-strong: #3c5049;
+  --accent: #74bfa9;
+  --accent-hover: #8fd0bc;
+  --on-accent: #08130f;
+
+  --high: #e88b7b;
+  --medium: #d6ae5e;
+  --low: #74bfa9;
+  --danger: #e88b7b;
+  --focus: #8fd0bc;
+}

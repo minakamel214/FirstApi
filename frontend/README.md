@@ -1,0 +1,117 @@
+# سِجِلّ — واجهة إدارة المهام
+
+واجهة أمامية كاملة (React + Vite + TypeScript) للباك-إند ASP.NET Core الموجود في مجلد المشروع الأصلي. الفولدر مستقل تمامًا ولم يُعدّل أي ملف في الباك-إند.
+
+## المتطلبات
+- Node.js 20 أو أحدث
+- الباك-إند شغّال على العنوان المضبوط في `.env`
+
+## التشغيل
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+افتح `http://localhost:5173`.
+
+الصفحات:
+- `/register` — إنشاء حساب (ثم تسجيل دخول تلقائي)
+- `/login` — تسجيل الدخول
+- `/` — لوحة المهام (محمية بالتوكن)
+
+## المزايا
+- تسجيل + دخول تلقائي بعد إنشاء الحساب، وحفظ التوكن في `localStorage` مع تحويل تلقائي لصفحة الدخول عند `401`.
+- إضافة/تعديل/حذف بتأكيد، وتغيير الحالة مباشرة من الصف.
+- **تفاصيل المهمة** عند الضغط على عنوانها (الوصف الكامل، الحالة، الأولوية، الموعد، تاريخ الإضافة، مع إجراءات التعديل والحذف).
+- فلترة حسب الحالة والأولوية + ترتيب + بحث، وحالتا فراغ واضحتان.
+- **طباعة** بورقة مرتّبة و**تصدير CSV** بترويسة عربية (مع BOM لقراءة صحيحة في Excel) للمهام المعروضة حاليًا.
+- تصميم متجاوب للموبايل: تبويبات تُمرَّر أفقيًا، صفوف مرتّبة، أزرار لمس مريحة، ولوحات جانبية بعرض الشاشة كاملًا.
+
+## الربط بالـ API
+
+الإعداد في ملف `.env`:
+
+```env
+VITE_API_BASE_URL=https://localhost:7060
+VITE_USE_PROXY=true
+```
+
+| المتغير | المعنى |
+|---|---|
+| `VITE_API_BASE_URL` | عنوان الباك-إند الحقيقي. غيّره فقط عند تغيير منفذ/نطاق الـ API. |
+| `VITE_USE_PROXY=true` | المتصفح يطلب `/api` وVite يمرّره إلى `VITE_API_BASE_URL`. هذا هو الإعداد الافتراضي لأن الباك-إند **لا يحتوي على CORS**، وبذلك لا نحتاج تعديله. |
+| `VITE_USE_PROXY=false` | المتصفح يطلب `VITE_API_BASE_URL/api` مباشرة. استخدمه في الإنتاج بعد تفعيل CORS على الباك-إند. |
+
+> **مهم:** ملف `Properties/launchSettings.json` في الباك-إند يعرّف ملفّي تشغيل:
+> - `https` → `https://localhost:7060` (وهو الافتراضي في `.env`)
+> - `http` → `http://localhost:5067`
+>
+> لو شغّلت الباك-إند بـ `dotnet run --launch-profile http`، غيّر `VITE_API_BASE_URL` إلى `http://localhost:5067` وأعد تشغيل `npm run dev`.
+> الباك-إند يستخدم `UseHttpsRedirection()`، لذلك عنوان `https` هو الأنسب. شهادة `localhost` الذاتية معتمدة تلقائيًا في الـ proxy (`secure: false`).
+
+### التوكن والجلسة
+- بعد `POST /api/auth/login` يُخزَّن التوكن في `localStorage` تحت `sijill:token`، ويُرسل في هيدر `Authorization: Bearer <token>` مع كل طلب محمي.
+- أي غياب للتوكن أو استجابة `401` من طلب محمي تُصفّر الجلسة وتحوّل إلى `/login` من مكان واحد (`src/lib/api.ts` + `src/context/AuthContext.tsx`).
+- تسجيل الخروج يمسح التوكن فورًا.
+
+### ملاحظة عن شكل البيانات
+الباك-إند يُسلسل قيم `Status` و`Priority` كأرقام افتراضيًا:
+
+| Status | القيمة | Priority | القيمة |
+|---|---|---|---|
+| Pending | `0` | Low | `0` |
+| InProgress | `1` | Medium | `1` |
+| Completed | `2` | High | `2` |
+
+الواجهة ترسل وتستقبل الأرقام، وتحتوي `parseTask` على تطبيع يقبل الأسماء النصية أيضًا لو تغيّر إعداد الـ serialization في الباك-إند لاحقًا.
+
+سياسة كلمة المرور في ASP.NET Identity الافتراضية تطبّق على `POST /api/auth/register`: ٦ أحرف على الأقل، حرف كبير، حرف صغير، رقم، ورمز خاص. رسائل الأخطاء الإنجليزية القادمة من Identity تُترجم إلى رسائل عربية مفهومة في `src/lib/format.ts`.
+
+## بناء الإنتاج
+
+```bash
+npm run build
+npm run preview
+```
+
+مجلد `dist/` جاهز للاستضافة. عند النشر اختر أحد الخيارين:
+- ضع الـ API خلف نفس النطاق تحت `/api` (الأبسط، مع `VITE_USE_PROXY=true`)، أو
+- اضبط `VITE_API_BASE_URL` على عنوان الـ API وفعّل CORS في الباك-إند ثم ابنِ بـ `VITE_USE_PROXY=false npm run build`.
+
+> توجيه المسارات في الاستضافة: لأن التطبيق يستخدم `BrowserRouter`، ملف `public/.htaccess` يُنسخ تلقائيًا إلى `dist/` ويعمل على استضافة Apache (مثل Hostinger) لإرجاع `index.html` عند فتح أي مسار مباشرة.
+
+## النشر على Hostinger (استضافة ثابتة)
+1. من مجلد `frontend` شغّل `npm run build` (أو استخدم `dist/` المرفوعة مع المشروع).
+2. افتح **hPanel → Websites → File Manager** (أو استخدم FTP) واذهب إلى `public_html/`.
+3. ارفع **محتويات** مجلد `dist/` (وليس المجلد نفسه) إلى `public_html/`: ملف `index.html`، مجلد `assets/`، وملف `.htaccess` (فعّل «Show hidden files» لو مخفي).
+4. **مهم جدًا للربط بالباك-إند:** الواجهة على Hostinger لا تستطيع طلب `localhost`؛ يحتاج الباك-إند أن يكون منشورًا على رابط عام (Hostinger VPS / استضافة تدعم ASP.NET Core، أو أي سيرفر آخر). بعدها:
+   - اضبط `VITE_API_BASE_URL` على رابط الـ API العام في `frontend/.env`،
+   - اضبط `VITE_USE_PROXY=false`،
+   - فعّل CORS في الباك-إند للسماح لنطاق Hostinger،
+   - أعد `npm run build` وارفع `dist/` مرة أخرى.
+5. لو استضفت الـ API والواجهة على نفس النطاق خلف `/api`، يكفي `VITE_USE_PROXY=true` ولا تحتاج CORS.
+
+## هيكل الكود
+
+```
+frontend/
+├── .env / .env.example       إعداد عنوان الـ API
+├── vite.config.ts            dev/preview proxy إلى الباك-إند
+├── index.html                RTL + تحميل الخطوط + تهيئة الثيم قبل الرسم
+└── src/
+    ├── lib/                  api.ts (fetch + توكن + 401)، types.ts، format.ts،
+    │                         export.ts (CSV)، focus.ts (حصر التركيز)
+    ├── context/              AuthContext.tsx، ThemeContext.tsx
+    ├── components/           AppHeader، AuthLayout، FilterBar، TaskRow،
+    │                         TaskDetailSheet، TaskEditor، ConfirmDialog، Notice…)
+    ├── pages/                LoginPage، RegisterPage، DashboardPage
+    └── styles/               tokens.css (الألوان/الخطوط/المسافات)، base، layout، components
+```
+
+## قرارات التصميم
+- **هوية «سِجِلّ»:** واجهة عربية RTL بطابع تحريري؛ خط `Amiri` للعناوين، `IBM Plex Sans Arabic` للنصوص، و`IBM Plex Mono` للتواريخ والأعداد.
+- **لوحة محدودة:** ورق معدني بارد + حبر صنوبر + أخضر سرو كلون وظيفي، مع ألوان دلالية للحالة والأولوية فقط. لا تدرّجات، لا ظلال مكررة، ولا كروت بنفس الشكل — الفواصل خطوط رفيعة وصفوف دفتر.
+- **Dark mode كامل** محفوظ في `localStorage` ويحترم تفضيل النظام عند أول زيارة، مع تهيئة قبل التحميل لتفادي الوميض.
+- **إتاحة الوصول:** تركيز واضح بالكيبورد، رجوع التركيز بعد إغلاق اللوحة أو نافذة التأكيد، حصر التركيز داخل الحوارات، `Escape` للإغلاق، `aria-live` للتنبيهات، وروابط تخطّي للمحتوى.

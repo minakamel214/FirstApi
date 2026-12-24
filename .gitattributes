@@ -1,0 +1,3 @@
+* text=auto
+.htaccess text eol=lf
+frontend/public/.htaccess text eol=lf
