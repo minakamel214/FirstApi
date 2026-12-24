@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <title>سِجِلّ</title>
+    <script>
+      // GitHub Pages لا يدعم SPA fallback؛ نحتفظ بالمسار ثم نحوّل للجذر ليقرأه التطبيق
+      sessionStorage.setItem('sijill:redirect', location.pathname + location.search + location.hash);
+      location.replace('/FirstApi/');
+    </script>
+  </head>
+  <body></body>
+</html>

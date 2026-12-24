@@ -7,6 +7,8 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react()],
+    // يسمح بالنشر على مسار فرعي (GitHub Pages: /FirstApi/) بدون كسر مسارات الأصول
+    base: env.VITE_BASE_PATH || '/',
     server: {
       port: 5173,
       // في التطوير نمرّر /api عبر Vite بدل ما المتصفح يطلب الـ API مباشرة،
