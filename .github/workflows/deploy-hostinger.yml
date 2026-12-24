@@ -10,6 +10,11 @@ jobs:
     # النشر التلقائي مع كل push بيشتغل بس لو فعّلت المتغير HOSTINGER_DEPLOY_ON_PUSH = true
     if: github.event_name == 'workflow_dispatch' || vars.HOSTINGER_DEPLOY_ON_PUSH == 'true'
     runs-on: ubuntu-latest
+    env:
+      FTP_SERVER: ${{ secrets.HOSTINGER_FTP_SERVER }}
+      FTP_USER: ${{ secrets.HOSTINGER_FTP_USERNAME }}
+      FTP_PASS: ${{ secrets.HOSTINGER_FTP_PASSWORD }}
+      API_BASE: ${{ vars.VITE_API_BASE_URL }}
 
     steps:
       - uses: actions/checkout@v4
@@ -28,18 +33,33 @@ jobs:
         run: npm run build
         working-directory: frontend
         env:
-          # غيّر القيم من Settings → Variables (رابط الـ API العام، و false عند النشر)
-          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
-          VITE_USE_PROXY: ${{ vars.VITE_USE_PROXY }}
+          # تُضبط من Settings → Variables (رابط الـ API العام، و false عند النشر)
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || 'https://localhost:7060' }}
+          VITE_USE_PROXY: ${{ vars.VITE_USE_PROXY || 'false' }}
+
+      - name: Keep dist as downloadable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sijill-dist
+          path: frontend/dist/
+
+      - name: Check Hostinger configuration
+        if: env.FTP_SERVER == '' || env.FTP_USER == '' || env.FTP_PASS == ''
+        run: |
+          echo "::warning::Hostinger FTP secrets are not set yet. The dist artifact was built and uploaded; add HOSTINGER_FTP_SERVER, HOSTINGER_FTP_USERNAME and HOSTINGER_FTP_PASSWORD then re-run this workflow to publish."
+          if [ -z "$API_BASE" ]; then
+            echo "::warning::VITE_API_BASE_URL variable is not set yet; set it to your public API URL before going live."
+          fi
 
       - name: Upload dist to Hostinger public_html
+        if: env.FTP_SERVER != '' && env.FTP_USER != '' && env.FTP_PASS != ''
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.HOSTINGER_FTP_SERVER }}
+          server: ${{ env.FTP_SERVER }}
           port: ${{ vars.HOSTINGER_FTP_PORT || '21' }}
           protocol: ${{ vars.HOSTINGER_FTP_PROTOCOL || 'ftp' }}
-          username: ${{ secrets.HOSTINGER_FTP_USERNAME }}
-          password: ${{ secrets.HOSTINGER_FTP_PASSWORD }}
+          username: ${{ env.FTP_USER }}
+          password: ${{ env.FTP_PASS }}
           local-dir: ./frontend/dist/
           server-dir: ${{ vars.HOSTINGER_SERVER_DIR || './public_html/' }}
           dangerous-clean-slate: false
