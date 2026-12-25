@@ -86,7 +86,8 @@ npm run preview
 الريبو منشور على **https://minakamel214.github.io/FirstApi/** عبر `.github/workflows/deploy-pages.yml` (مجاني بالكامل، يتحدّث تلقائيًا مع كل push على `main`).
 
 - البناء يستخدم `VITE_BASE_PATH=/FirstApi/` و`VITE_USE_PROXY=false`، فيعمل `BrowserRouter` على المسار الفرعي `/FirstApi` وترجع `404.html` المسار الأصلي عند فتح `/login` أو `/register` مباشرة.
-- **لربط الـ API المنشور:** افتح **Settings → Secrets and variables → Actions → Variables** واضبط `VITE_API_BASE_URL` على رابط الـ API العام، ثم شغّل **Actions → Deploy frontend to GitHub Pages → Run workflow**. قبل كده هتظهر الواجهة بس وتسجيل الدخول مش هيشتغل لأن الباك-إند لسه على `localhost`.
+- الـ API المنشور مجانًا على Railway: `https://sijill-api-production.up.railway.app` (CORS مسموح لنطاق GitHub Pages فقط).
+- **لتغيير رابط الـ API:** افتح **Settings → Secrets and variables → Actions → Variables** واضبط `VITE_API_BASE_URL`، ثم شغّل **Actions → Deploy frontend to GitHub Pages → Run workflow**.
 
 ## النشر على Hostinger (استضافة ثابتة)
 

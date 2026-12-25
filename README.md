@@ -30,17 +30,12 @@ npm run dev      # http://localhost:5173
 | الجزء | الاستضافة | الرابط |
 |---|---|---|
 | الواجهة | GitHub Pages | https://minakamel214.github.io/FirstApi/ |
-| الـ API | Render Free Web Service (Docker) | `https://<service>.onrender.com` |
+| الـ API | Railway Free Plan (Docker) | https://sijill-api-production.up.railway.app |
 
-### ١. نشر الـ API على Render (مجاني)
-1. سجّل دخول على https://render.com بحساب GitHub (مجاني، بدون كارت).
-2. **New → Web Service → Connect GitHub repo** واختار `minakamel214/FirstApi`.
-3. Render هيكتشف `Dockerfile` تلقائيًا:
-   - **Environment**: `Docker`
-   - **Dockerfile Path**: `./Dockerfile`
-   - **Instance Type**: `Free`
-   - **Health Check Path**: `/api/tasks` (اختياري، بيرجع 401 وهذا طبيعي)
-4. في **Environment Variables** ضيف:
+الاثنان مجانيان بالكامل بلا كارت ائتمان. الواجهة تتحدّث تلقائيًا مع كل push على `main` عبر `.github/workflows/deploy-pages.yml`، والـ API يتحدّث تلقائيًا من نفس الريبو.
+
+### إعداد الـ API على Railway
+المشروع `sijill` والخدمة `sijill-api` متصلين بـ `minakamel214/FirstApi` (فرع `main`) ويبنوا `Dockerfile` تلقائيًا، مع متغيرات البيئة:
 
 | Variable | القيمة |
 |---|---|
@@ -49,14 +44,9 @@ npm run dev      # http://localhost:5173
 | `Jwt__Key` | مفتاح سري طويل (٢٠ حرفًا على الأقل) |
 | `ASPNETCORE_ENVIRONMENT` | `Production` |
 
-5. اضغط **Create Web Service** وانسخ رابط الـ API (`https://....onrender.com`).
+ولتحديث رابط الـ API في الواجهة: ** GitHub → Settings → Secrets and variables → Actions → Variables** ← `VITE_API_BASE_URL`، ثم **Actions → Deploy frontend to GitHub Pages → Run workflow**.
 
-> **ملاحظة الخطة المجانية:** قاعدة SQLite بتتخزن جوّه الحاوية، فالبيانات بتُصفّر عند إعادة النشر أو إعادة تشغيل الحاوية على Render Free. مناسبة للعرض والتجربة؛ لو عايز بيانات دائمة محتاج قاعدة خارجية أو خطة مدفوعة.
-
-### ٢. ربط الواجهة بالـ API المنشور
-من GitHub: **Settings → Secrets and variables → Actions → Variables**، عدّل `VITE_API_BASE_URL` إلى رابط Render (`https://....onrender.com`)، ثم شغّل **Actions → Deploy frontend to GitHub Pages → Run workflow**.
-
-بعدها افتح https://minakamel214.github.io/FirstApi/ وسجّل حساب جديد وجرّب المهام ✅
+> **ملاحظة الخطة المجانية:** قاعدة SQLite جوّه الحاوية، فالبيانات بتُصفّر عند إعادة النشر، والخدمة بتنام بعد ٥–١٠ دقائق بدون نشاط وتصحى على أول طلب. مناسبة للعرض والتجربة.
 
 ## ما اتغير في الباك-إند
 تعديلات إضافية فقط بدون كسر السلوك المحلي:
