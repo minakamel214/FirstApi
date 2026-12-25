@@ -35,7 +35,7 @@ npm run dev      # http://localhost:5173
 ### ١. نشر الـ API على Render (مجاني)
 1. سجّل دخول على https://render.com بحساب GitHub (مجاني، بدون كارت).
 2. **New → Web Service → Connect GitHub repo** واختار `minakamel214/FirstApi`.
-3.Render هيكتشف `Dockerfile` تلقائيًا:
+3. Render هيكتشف `Dockerfile` تلقائيًا:
    - **Environment**: `Docker`
    - **Dockerfile Path**: `./Dockerfile`
    - **Instance Type**: `Free`
@@ -51,7 +51,7 @@ npm run dev      # http://localhost:5173
 
 5. اضغط **Create Web Service** وانسخ رابط الـ API (`https://....onrender.com`).
 
-> **ملاحظة الخطة المجانية:** قاعدة SQLite بتتخزن جوّه الحاوية، فالبيانات بتُصفّر عند إعادة النشر أوRestart الحاوية على Render Free. مناسبة للعرض والتجربة؛ لو عايز بيانات دائمة محتاج قاعدة خارجية أو خطة مدفوعة.
+> **ملاحظة الخطة المجانية:** قاعدة SQLite بتتخزن جوّه الحاوية، فالبيانات بتُصفّر عند إعادة النشر أو إعادة تشغيل الحاوية على Render Free. مناسبة للعرض والتجربة؛ لو عايز بيانات دائمة محتاج قاعدة خارجية أو خطة مدفوعة.
 
 ### ٢. ربط الواجهة بالـ API المنشور
 من GitHub: **Settings → Secrets and variables → Actions → Variables**، عدّل `VITE_API_BASE_URL` إلى رابط Render (`https://....onrender.com`)، ثم شغّل **Actions → Deploy frontend to GitHub Pages → Run workflow**.
