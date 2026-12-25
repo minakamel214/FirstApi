@@ -32,8 +32,27 @@ builder.Services.AddOpenApi(options =>
     });
 });
 
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+// SQLite للنشر المجاني، SQL Server هو الافتراضي محليًا
+var useSqlite =
+    builder.Configuration["Database:Provider"] == "Sqlite" ||
+    (connectionString?.Contains("Data Source=", StringComparison.OrdinalIgnoreCase) ?? false);
+
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+{
+    if (useSqlite) options.UseSqlite(connectionString);
+    else options.UseSqlServer(connectionString);
+});
+
+// CORS يُفعّل فقط عند ضبط Cors:AllowedOrigins (مفصولة بـ ;) للواجهة المنشورة
+var allowedOrigins = builder.Configuration["Cors:AllowedOrigins"]
+    ?.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+if (allowedOrigins is { Length: > 0 })
+{
+    builder.Services.AddCors(options =>
+        options.AddPolicy("Frontend", policy =>
+            policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod()));
+}
 
 builder.Services.AddScoped<ITaskService, TaskService>();
 
@@ -68,7 +87,23 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();
 }
 
-app.UseHttpsRedirection();
+// على الاستضافة اللي تنهي TLS قبل التطبيق لا يوجد منفذ HTTPS داخلي
+if (!string.IsNullOrEmpty(builder.Configuration["ASPNETCORE_HTTPS_PORT"]))
+{
+    app.UseHttpsRedirection();
+}
+
+if (allowedOrigins is { Length: > 0 })
+{
+    app.UseCors("Frontend");
+}
+
+// في وضع SQLite ننشئ الجداول تلقائيًا عند أول تشغيل (Identity + Tasks)
+if (useSqlite)
+{
+    using var scope = app.Services.CreateScope();
+    scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.EnsureCreated();
+}
 
 app.UseAuthentication();
 app.UseAuthorization();

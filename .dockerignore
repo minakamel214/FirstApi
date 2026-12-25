@@ -1,0 +1,9 @@
+.git
+.gitignore
+.gitattributes
+**/bin
+**/obj
+frontend/node_modules
+frontend/dist
+*.user
+.vs

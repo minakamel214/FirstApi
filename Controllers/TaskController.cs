@@ -9,6 +9,7 @@ using TaskManagerApi.Services;
 namespace TaskManagerApi.Controllers
 {
     [Route("api/[controller]")]
+    [Route("api/tasks")]
     [ApiController]
     [Authorize]
     public class TaskController : ControllerBase
