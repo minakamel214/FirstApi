@@ -80,7 +80,13 @@ npm run preview
 - ضع الـ API خلف نفس النطاق تحت `/api` (الأبسط، مع `VITE_USE_PROXY=true`)، أو
 - اضبط `VITE_API_BASE_URL` على عنوان الـ API وفعّل CORS في الباك-إند ثم ابنِ بـ `VITE_USE_PROXY=false npm run build`.
 
-> توجيه المسارات في الاستضافة: لأن التطبيق يستخدم `BrowserRouter`، ملف `public/.htaccess` يُنسخ تلقائيًا إلى `dist/` ويعمل على استضافة Apache (مثل Hostinger) لإرجاع `index.html` عند فتح أي مسار مباشرة.
+> توجيه المسارات في الاستضافة: لأن التطبيق يستخدم `BrowserRouter`، ملف `public/.htaccess` يعمل على Apache (Hostinger)، و`public/404.html` يعمل على GitHub Pages لإرجاع التطبيق عند فتح أي مسار مباشرة.
+
+## النشر المجاني على GitHub Pages (مفعّل)
+الريبو منشور على **https://minakamel214.github.io/FirstApi/** عبر `.github/workflows/deploy-pages.yml` (مجاني بالكامل، يتحدّث تلقائيًا مع كل push على `main`).
+
+- البناء يستخدم `VITE_BASE_PATH=/FirstApi/` و`VITE_USE_PROXY=false`، فيعمل `BrowserRouter` على المسار الفرعي `/FirstApi` وترجع `404.html` المسار الأصلي عند فتح `/login` أو `/register` مباشرة.
+- **لربط الـ API المنشور:** افتح **Settings → Secrets and variables → Actions → Variables** واضبط `VITE_API_BASE_URL` على رابط الـ API العام، ثم شغّل **Actions → Deploy frontend to GitHub Pages → Run workflow**. قبل كده هتظهر الواجهة بس وتسجيل الدخول مش هيشتغل لأن الباك-إند لسه على `localhost`.
 
 ## النشر على Hostinger (استضافة ثابتة)
 
